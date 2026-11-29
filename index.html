@@ -22,17 +22,47 @@
     .badge { display: inline-block; background: #e8f3ff; color: var(--accent); font-weight: 600; font-size: 12px; padding: 5px 12px; border-radius: 999px; margin-bottom: 12px; }
     h1 { font-size: 32px; margin: 0 0 8px; letter-spacing: -0.02em; }
     .subtitle { color: var(--muted); font-size: 16px; margin: 0 auto; max-width: 500px; line-height: 1.5; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; margin-top: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); }
+
+    /* Platform Picker Tabs */
+    .picker-label { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); margin: 18px 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .pick-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .pick-btn:hover { border-color: #b8d8ff; }
+    .pick-btn.active { border-color: var(--accent); background: #f0f7ff; }
+    .pick-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+    .pick-title { font-weight: 700; font-size: 15px; color: var(--text); display: block; }
+    .pick-sub { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* Content Cards */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); display: none; }
+    .card.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
     .card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .card h2 { margin: 0; font-size: 19px; }
+    .card h2 { margin: 0; font-size: 20px; }
     .version-tag { font-size: 12px; font-weight: 600; color: var(--green); background: #e6f4ea; padding: 4px 10px; border-radius: 999px; }
     .desc { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 10px 0 16px; }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 12px 20px; border-radius: 12px; transition: background 0.15s; }
     .btn:hover { background: var(--accent-hover); }
     .btn-secondary { background: #f2f2f7; color: var(--text); }
     .btn-secondary:hover { background: #e5e5ea; }
-    .steps { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+    .file-meta { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+    .steps { margin: 16px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
     .changelog { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 14px; font-size: 13.5px; color: var(--muted); }
+    .all-releases { text-align: center; margin-top: 16px; font-size: 13px; }
+    .all-releases a { color: var(--accent); text-decoration: none; font-weight: 500; }
+
     .footer { text-align: center; margin-top: 32px; font-size: 13px; color: var(--muted); line-height: 1.6; }
     .footer a { color: var(--accent); text-decoration: none; }
   </style>
@@ -40,50 +70,88 @@
 <body>
   <div class="container">
     <div class="hero">
-      <div class="badge">Official Release Portal</div>
+      <div class="badge" id="release-badge">Official Release Portal</div>
       <h1>Maze App</h1>
       <p class="subtitle">Kenyan household shopping planner, expense tracker, shared calendar, and community market prices.</p>
     </div>
 
-    <div class="card">
+    <div class="picker-label">Choose your device to download</div>
+    <div class="picker" role="tablist">
+      <button class="pick-btn" data-target="android" onclick="selectPlatform('android')">
+        <span class="pick-icon">📱</span>
+        <span class="pick-title">Android</span>
+        <span class="pick-sub">APK Installer</span>
+      </button>
+      <button class="pick-btn" data-target="windows" onclick="selectPlatform('windows')">
+        <span class="pick-icon">💻</span>
+        <span class="pick-title">Windows</span>
+        <span class="pick-sub">PC (.exe / .zip)</span>
+      </button>
+      <button class="pick-btn" data-target="web" onclick="selectPlatform('web')">
+        <span class="pick-icon">🌐</span>
+        <span class="pick-title">Web &amp; iOS</span>
+        <span class="pick-sub">iPhone / Browser</span>
+      </button>
+    </div>
+
+    <!-- ANDROID PANEL -->
+    <div class="card" id="panel-android">
       <div class="card-header">
         <h2>Android App (APK)</h2>
-        <span class="version-tag">Latest: v1.0.3</span>
+        <span class="version-tag" id="android-version">Latest Release</span>
       </div>
-      <p class="desc">Offline-first native Android app with automatic cloud sync, 500+ Kenyan household products, all at your disposal.</p>
-      <a class="btn" href="https://github.com/peruvianyazz-ux/maze-releases/releases/latest/download/Maze-latest.apk" download>Download Android APK (v1.0.3)</a>
+      <p class="desc">Offline-first native Android app with automatic cloud sync and 500+ Kenyan household products at your disposal.</p>
+      <div class="btn-group" id="android-buttons">
+        <a class="btn" href="https://github.com/peruvianyazz-ux/maze-releases/releases/latest">Download Android APK</a>
+      </div>
+      <div class="file-meta" id="android-meta">Fetching latest APK from GitHub Releases...</div>
       <ol class="steps">
         <li>Tap <strong>Download Android APK</strong> above.</li>
         <li>Open the downloaded file from your browser or <strong>Files / Downloads</strong> folder.</li>
         <li>If prompted, tap <strong>Settings &rarr; Allow from this source</strong>, then tap <strong>Install</strong>.</li>
       </ol>
       <div class="changelog">
-        <strong>What's New in v1.0.3:</strong> Added Help &amp; Privacy guide, quiet update indicator dot, community market prices, iMessage-style household threads, and forgot password reset.
+        <strong>What's New:</strong> Help &amp; Privacy guide, quiet update indicator dot, community market prices, iMessage-style household threads, and forgot password reset.
       </div>
     </div>
 
-    <div class="card">
+    <!-- WINDOWS PANEL -->
+    <div class="card" id="panel-windows">
       <div class="card-header">
         <h2>Windows 10 / 11 Desktop</h2>
-        <span class="version-tag">v1.0.3</span>
+        <span class="version-tag" id="windows-version">Latest Release</span>
       </div>
       <p class="desc">Full desktop experience for Windows 10 and Windows 11 with offline storage and cloud sync.</p>
-      <!-- Replace Maze-Windows-latest.exe below with the exact .exe filename uploaded to your GitHub release -->
-      <a class="btn btn-secondary" href="https://github.com/peruvianyazz-ux/maze-releases/releases/latest/download/Maze-Windows-latest.exe" download>Download Windows Installer (.exe, v1.0.3)</a>
+      <div class="btn-group" id="windows-buttons">
+        <a class="btn" href="https://github.com/peruvianyazz-ux/maze-releases/releases/latest">Download Windows Installer (.exe)</a>
+      </div>
+      <div class="file-meta" id="windows-meta">Fetching latest Windows build from GitHub Releases...</div>
       <ol class="steps">
-        <li>Click <strong>Download Windows Installer (.exe)</strong> above.</li>
+        <li>Click the <strong>Windows Installer (.exe)</strong> button above.</li>
         <li>Open the downloaded <code>.exe</code> file from your <strong>Downloads</strong> folder.</li>
-        <li>If Windows SmartScreen appears, click <strong>More info &rarr; Run anyway</strong> to install.</li>
+        <li>If Windows SmartScreen appears, click <strong>More info &rarr; Run anyway</strong> to complete setup.</li>
       </ol>
     </div>
 
-    <div class="card">
+    <!-- WEB / iOS PANEL -->
+    <div class="card" id="panel-web">
       <div class="card-header">
         <h2>Web &amp; iPhone (iOS)</h2>
         <span class="version-tag">Always Up to Date</span>
       </div>
-      <p class="desc">Use Maze immediately in any browser, or open on iPhone Safari and tap <strong>Share &rarr; Add to Home Screen</strong>.</p>
-      <a class="btn btn-secondary" href="https://34-ace.vercel.app" target="_blank" rel="noopener noreferrer">Open Web App (34-ace.vercel.app)</a>
+      <p class="desc">Use Maze immediately in any browser with zero installation, or open on iPhone Safari and tap <strong>Share &rarr; Add to Home Screen</strong>.</p>
+      <div class="btn-group">
+        <a class="btn" href="https://34-ace.vercel.app" target="_blank" rel="noopener noreferrer">Launch Maze Web App</a>
+      </div>
+      <ol class="steps">
+        <li>Tap <strong>Launch Maze Web App</strong> above.</li>
+        <li>On iPhone/iPad (Safari), tap the <strong>Share</strong> icon at the bottom.</li>
+        <li>Select <strong>Add to Home Screen</strong> to install Maze like a native app.</li>
+      </ol>
+    </div>
+
+    <div class="all-releases">
+      <a href="https://github.com/peruvianyazz-ux/maze-releases/releases" target="_blank" rel="noopener noreferrer">View all versions &amp; release files on GitHub &rarr;</a>
     </div>
 
     <div class="footer">
@@ -92,5 +160,90 @@
       WhatsApp / Call / SMS: <a href="https://wa.me/254702708683">0702 708 683 (+254 702 708 683)</a>
     </div>
   </div>
+
+  <script>
+    function selectPlatform(platform) {
+      document.querySelectorAll('.pick-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === platform);
+      });
+      document.querySelectorAll('.card').forEach(card => {
+        card.classList.toggle('active', card.id === 'panel-' + platform);
+      });
+    }
+
+    // Auto-select visitor's current OS on page load
+    (function detectDevice() {
+      const ua = navigator.userAgent || '';
+      if (/android/i.test(ua)) {
+        selectPlatform('android');
+      } else if (/windows/i.test(ua)) {
+        selectPlatform('windows');
+      } else if (/iphone|ipad|ipod|macintosh/i.test(ua)) {
+        selectPlatform('web');
+      } else {
+        selectPlatform('android');
+      }
+    })();
+
+    // Automatically pull the exact .apk, .exe, and .zip links from your latest GitHub Release
+    async function loadLatestRelease() {
+      const repo = 'peruvianyazz-ux/maze-releases';
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`);
+        if (!res.ok) throw new Error('Release fetch failed');
+        const release = await res.json();
+        const tag = release.tag_name || 'Latest';
+
+        document.getElementById('release-badge').textContent = `Official Release Portal • ${tag}`;
+        document.getElementById('android-version').textContent = `Latest: ${tag}`;
+        document.getElementById('windows-version').textContent = `Latest: ${tag}`;
+
+        const assets = release.assets || [];
+        const apk = assets.find(a => a.name.toLowerCase().endsWith('.apk'));
+        const exe = assets.find(a => a.name.toLowerCase().endsWith('.exe'));
+        const zip = assets.find(a => a.name.toLowerCase().endsWith('.zip') && /win/i.test(a.name));
+
+        // Update Android button with exact APK URL
+        const androidBtns = document.getElementById('android-buttons');
+        const androidMeta = document.getElementById('android-meta');
+        if (apk) {
+          const mb = (apk.size / (1024 * 1024)).toFixed(1);
+          androidBtns.innerHTML = `<a class="btn" href="${apk.browser_download_url}">Download ${apk.name}</a>`;
+          androidMeta.textContent = `File: ${apk.name} (${mb} MB)`;
+        } else {
+          androidMeta.textContent = 'Open GitHub Releases to pick the Android APK.';
+        }
+
+        // Update Windows buttons with exact .exe (primary) and .zip (secondary if present)
+        const winBtns = document.getElementById('windows-buttons');
+        const winMeta = document.getElementById('windows-meta');
+        let winHtml = '';
+        let metaParts = [];
+
+        if (exe) {
+          const mb = (exe.size / (1024 * 1024)).toFixed(1);
+          winHtml += `<a class="btn" href="${exe.browser_download_url}">Download Windows Installer (.exe)</a>`;
+          metaParts.push(`${exe.name} (${mb} MB)`);
+        }
+        if (zip) {
+          const mb = (zip.size / (1024 * 1024)).toFixed(1);
+          winHtml += `<a class="btn btn-secondary" href="${zip.browser_download_url}">Portable ZIP (.zip)</a>`;
+          metaParts.push(`${zip.name} (${mb} MB)`);
+        }
+
+        if (winHtml) {
+          winBtns.innerHTML = winHtml;
+          winMeta.textContent = `Available: ${metaParts.join(' • ')}`;
+        } else {
+          winMeta.textContent = 'Open GitHub Releases to pick the Windows file.';
+        }
+      } catch (err) {
+        document.getElementById('android-meta').textContent = 'Click above to view the latest Android APK on GitHub.';
+        document.getElementById('windows-meta').textContent = 'Click above to view the latest Windows .exe on GitHub.';
+      }
+    }
+
+    loadLatestRelease();
+  </script>
 </body>
 </html>
